@@ -23,6 +23,7 @@ void Renderer::updateUniformBuffer(uint32_t imageIndex) {
     globalUbo.proj = camera.getProjectionMatrix(static_cast<float>(swapChainExtent.width) / static_cast<float>(swapChainExtent.height));
     // map the global UBO
     memcpy(globalUniformBuffers[imageIndex].mapped, &globalUbo, sizeof(globalUbo));
+    pointLights.cameraPos_lightCount = glm::vec4(camera.getPosition(), pointLights.cameraPos_lightCount.w);
     // map lighting UBO
     memcpy(lightingUniformBuffers[imageIndex].mapped, &pointLights, sizeof(pointLights));
 }
