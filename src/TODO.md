@@ -1,5 +1,9 @@
 # TODO
 
+## Readings
+- [x] https://learnopengl.com/PBR/Theory
+- [ ] https://learnopengl.com/PBR/Lighting
+
 ## Now — PBR
 - [ ] Cook-Torrance BRDF in CalcPointLight
 - [ ] Occlusion + emissive maps
