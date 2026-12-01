@@ -61,6 +61,7 @@ PointLightOutput CalcPointLight(LightBuffer pointLight, int lightIndex, float3 n
     return PointLightOutput(ambient, diffuse, specular);
 }
 
+
 // Lighting shader pipeline --------------------------------------
 
 [shader("vertex")]
@@ -74,7 +75,60 @@ LightingVSOutput lightingVertMain(uint vertexID : SV_VertexID) {
 [shader("fragment")]
 float4 lightingFragMain(LightingVSOutput lightingVertIn) : SV_TARGET {
 
+   float2 vertUV = lightingVertIn.uv;
+
     if (debugState == 0) {
+        float roughness = gBufferAlbedo.Sample(vertUV).w;
+        float metallic = gBufferNormal.Sample(vertUV).w;
+        float3 N = normalize(gBufferNormal.Sample(vertUV).xyz);
+        float3 V = normalize(lightingUBO.cameraPos.xyz - gBufferFragPos.Sample(vertUV).xyz);
+        float3 worldPos = gBufferFragPos.Sample(vertUV).xyz;
+
+        float3 albedo = gBufferAlbedo.Sample(vertUV).xyz;
+
+        float3 Lo = float3(0.0);
+        float3 F0 = float3(0.04);
+        F0 = lerp(F0, albedo, metallic);
+
+        for (int i = 0; i < lightingUBO.cameraPos.w; i++) {
+            float3 lightPos = lightingUBO.light[i].pos;
+            float3 lightColor = lightingUBO.light[i].color;
+            float lightIntensity = lightingUBO.light[i].intensity;
+            float3 L = normalize(lightPos - worldPos);
+            float3 H = normalize(V + L);
+
+            float distance = length(lightPos - worldPos);
+            float attenuation = 1.0 / (distance * distance);
+            float3 radiance = lightColor * lightIntensity * attenuation;
+
+            // cook-torrance BRDF
+            float NDF = distributionGGX(N, H, roughness);
+            float G = geometrySmith (N, V, L, roughness);
+            float3 F = fresnelSchlick(max(dot(H,V), 0.0), F0);
+
+            float3 kS = F;
+            float3 kD = float3(1.0) - kS;
+            kD *= 1.0 - metallic;
+
+            float3 numerator = NDF * G * F;
+            float denominator = 4.0 * max(dot(N, V), 0.0) * max(dot(N, L), 0.0) + 0.0001;
+            float3 specular = numerator / denominator;
+
+            // add to outgoing radiance Lo
+            float NdotL = max(dot(N, L), 0.0);
+            Lo += (kD * albedo / PI + specular) * radiance * NdotL;
+        }
+
+        float3 ambient = float3(0.06) * albedo;
+        float3 color = ambient + Lo;
+
+        color = color / (color + 1.0);
+
+        return float4(color, 1.0);
+    }
+
+
+    if (debugState == 6) {
         float4 color = 0.0;
         float4 albedo = float4(gBufferAlbedo.Sample(lightingVertIn.uv).xyz, 1.0);
 
