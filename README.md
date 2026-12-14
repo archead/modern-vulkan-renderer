@@ -6,7 +6,7 @@ A real-time 3D renderer built from scratch in modern **C++23** on the **Vulkan 1
 
 ## Screenshot
 
-![Screenshot](docs/img.png)
+![Screenshot](docs/img2.png)
 
 ## Features
 
