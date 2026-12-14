@@ -712,10 +712,16 @@ void Renderer::createPointLights() {
 
 	pointLights.cameraPos_lightCount = glm::vec4(camera.getPosition(), MAX_POINT_LIGHTS);
 
-	pointLights.lights[0].pos_intensity = glm::vec4(0.5, 0.2, 1.0, defaultLightIntensity);
+	pointLights.lights[0].pos_intensity = glm::vec4(0.5, 1.2, -1.2, defaultLightIntensity);
 
-	pointLights.lights[1].pos_intensity = glm::vec4(-0.4, 0.2, 1.2, defaultLightIntensity);
-	pointLights.lights[1].color_attenK = glm::vec4(0.0, 0.0, 1.0, defaultLightAttenK);
+	pointLights.lights[1].pos_intensity = glm::vec4(-1.4, 1.2, -1.2, defaultLightIntensity);
+	pointLights.lights[1].color_attenK = glm::vec4(0.0, 0.2, 0.8, defaultLightAttenK);
+
+	pointLights.lights[2].pos_intensity = glm::vec4(-2.4, 1.2, -1.2, defaultLightIntensity);
+	pointLights.lights[2].color_attenK = glm::vec4(0.5, 0.5, 0.0, defaultLightAttenK);
+
+	pointLights.lights[3].pos_intensity = glm::vec4(2.4, 1.2, -1.2, defaultLightIntensity);
+	pointLights.lights[3].color_attenK = glm::vec4(0.2, 0.7, 0.8, defaultLightAttenK);
 }
 
 void Renderer::createImGuiInstance() {
@@ -907,14 +913,11 @@ void Renderer::drawDebugMenu() {
 	ImGui::NewFrame();
 	ImGui::Begin("Debug Menu");
 
-	ImGui::ColorEdit3("Light 1 Color", glm::value_ptr(pointLights.lights[0].color_attenK));
-	ImGui::ColorEdit3("Light 2 Color", glm::value_ptr(pointLights.lights[1].color_attenK));
-
-	ImGui::DragFloat3("Light 1 Position", glm::value_ptr(pointLights.lights[0].pos_intensity), 0.0025f);
-	ImGui::DragFloat3("Light 2 Position", glm::value_ptr(pointLights.lights[1].pos_intensity), 0.0025f);
-
-	ImGui::DragFloat("Light 1 Intensity", &pointLights.lights[0].pos_intensity[3], 0.0025f);
-	ImGui::DragFloat("Light 2 Intensity", &pointLights.lights[1].pos_intensity[3], 0.0025f);
+	for (int i = 0; i < MAX_POINT_LIGHTS; i++) {
+		ImGui::ColorEdit3(("Light " + std::to_string(i) + "Color").c_str(), glm::value_ptr(pointLights.lights[i].color_attenK));
+		ImGui::DragFloat3(("Light " + std::to_string(i) + " Position").c_str(), glm::value_ptr(pointLights.lights[i].pos_intensity), 0.0025f);
+		ImGui::DragFloat(("Light " + std::to_string(i) + " Intensity").c_str(), &pointLights.lights[i].pos_intensity[3], 0.0025f);
+	}
 
 	for (size_t i = 0; i < gameObjects.size(); i++) {
 		if (ImGui::CollapsingHeader(("Object " + std::to_string(i)).c_str())) {

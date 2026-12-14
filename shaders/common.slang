@@ -6,7 +6,7 @@ struct Light {
 };
 
 struct LightBuffer {
-    Light light[2]; // max lights is hardcoded right now, should be changed
+    Light light[4]; // max lights is hardcoded right now, should be changed
     float4 cameraPos; // .w holds the max lights value
 };
 

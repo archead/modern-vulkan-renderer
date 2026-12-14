@@ -145,7 +145,7 @@ private:
 	glm::vec3 defaultLightColor    = {0.96, 0.89, 0.54};
 	float     defaultLightAttenK   = 0.25f;
 	glm::vec3 defaultLightPos      = {0.5, 0.2, 0.4};
-	float     defaultLightIntensity = 1.25f;
+	float     defaultLightIntensity = 4.00f;
 
 	struct Light {
 		glm::vec4 pos_intensity = {0.5f, 0.5f, 0.5f, 1.25}; // using vec4 to align the data xyz = pos, w = intensity

@@ -122,11 +122,10 @@ float4 lightingFragMain(LightingVSOutput lightingVertIn) : SV_TARGET {
         float3 ambient = float3(0.06) * albedo;
         float3 color = ambient + Lo;
 
-        color = color / (color + 1.0);
+        color = color / (color + 1.0); // Reinhard tone map
 
         return float4(color, 1.0);
     }
-
 
     if (debugState == 6) {
         float4 color = 0.0;
@@ -136,7 +135,10 @@ float4 lightingFragMain(LightingVSOutput lightingVertIn) : SV_TARGET {
             PointLightOutput light = CalcPointLight(lightingUBO, i, gBufferNormal.Sample(lightingVertIn.uv).xyz, gBufferFragPos.Sample(lightingVertIn.uv).xyz);
             color += float4(albedo.rgb * (light.ambient + light.diffuse) + light.specular, 1.0);
         }
+        color = color / (color + 1.0); // Tone map
+        color.a = 1.0; // reset alpha channel
         return color;
+
     }
 
     if (debugState == 1) return float4(gBufferAlbedo.Sample(lightingVertIn.uv).xyz, 1.0);
